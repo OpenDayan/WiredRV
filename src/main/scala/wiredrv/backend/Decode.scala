@@ -130,7 +130,7 @@ class Decode(implicit p: CoreParams) extends Module {
   io.out.rs1 := inst(19, 15)
   io.out.rs2 := inst(24, 20)
   io.out.rd := inst(11, 7)
-  io.out.rdDataReg := Mux(isTensor64, inst(31, 27), inst(11, 7))
+  io.out.rdDataReg := inst(11, 7)
   io.out.imm := imm
   io.out.csrAddr := inst(31, 20)
   io.out.exceptionValid := exceptionValid
