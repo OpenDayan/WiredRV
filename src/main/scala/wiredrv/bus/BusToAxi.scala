@@ -21,10 +21,10 @@ import chisel3.util._
 import xs.infra.axi._
 import dayan.wiredrv.CoreParams
 
-class BusToAxi(width: Int)(implicit p: CoreParams) extends Module {
+class BusToAxi(width: Int, hasAtop: Boolean = false)(implicit p: CoreParams) extends Module {
   require(isPow2(width / 8), "Bus/AXI beat bytes must be power-of-two")
 
-  private val axiP = AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = width)
+  private val axiP = AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = width, hasAtop = hasAtop)
 
   val io = IO(new Bundle {
     val in = Flipped(new BusBundle(width))
@@ -128,6 +128,7 @@ class BusToAxi(width: Int)(implicit p: CoreParams) extends Module {
   io.out.w.bits.strb := reqMask
   io.out.w.bits.last := Mux(reqIsCas, wBeat === 1.U, true.B)
   io.out.w.bits.user := 0.U
+  io.out.w.bits.poison := 0.U
   io.out.b.ready := (state === sWriteResp && io.in.d.ready) ||
     (state === sAtomicResp && !atomicBSeen)
 

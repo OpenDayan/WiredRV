@@ -29,8 +29,9 @@ import xs.utils.sram.{SramCtrlBundle, SramHelper}
 class WiredCoreIO(implicit p: CoreParams) extends Bundle {
   val inst = Decoupled(new FetchPacket)
   val mem = new AxiBundle(AxiSlvParamsCalc(Seq(
-    AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = p.outerBusWidth),
-    AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = p.outerBusWidth)
+    AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = p.outerBusWidth, hasAtop = true),
+    AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = p.outerBusWidth, hasAtop = true),
+    AxiParams(addrBits = p.addrBits, idBits = 4, dataBits = p.outerBusWidth, hasAtop = true)
   )))
   val hartId = Input(UInt(p.maxHartIdBits.W))
   val mtip = Input(Bool())
@@ -76,9 +77,9 @@ class WiredCore(implicit p: CoreParams) extends Module {
   val backend = Module(new Backend)
   val imemToAxi = Module(new BusToAxi(p.outerBusWidth))
   val dmemToAxi = Module(new BusToAxi(p.innerBusWidth))
-  val dmemAtomicToAxi = Module(new BusToAxi(p.outerBusWidth))
+  val dmemAtomicToAxi = Module(new BusToAxi(p.outerBusWidth, hasAtop = true))
   val dmemWidthUp = Module(new AxiNarrowToWide(innerAxi, outerAxi, buffer = 4))
-  val xbar = Module(new WiredAxiXbar(Seq(outerAxi, outerAxi, outerAxi)))
+  val xbar = Module(new WiredAxiXbar(Seq(outerAxi, outerAxi, outerAxi.copy(hasAtop = true))))
 
   private val sramBroadcast = SramHelper.genBroadCastBundleTop()
   sramBroadcast := io.dft.toSramBroadCastBundle
